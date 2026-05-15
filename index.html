@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dasturlash Yo'li — Backend & Frontend</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #16161f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0eee8;
+    --muted: #8a8899;
+    --accent-b: #3b82f6;
+    --accent-b2: #60a5fa;
+    --accent-f: #a855f7;
+    --accent-f2: #c084fc;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --coral: #f97316;
+    --teal: #14b8a6;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* BG Pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(168,85,247,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* GRID LINES */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent-b), var(--accent-f));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .nav-links { display: flex; gap: 8px; }
+
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); border-color: var(--border2); }
+  .nav-links a.active { color: var(--text); border-color: var(--border2); background: rgba(255,255,255,0.05); }
+
+  /* HERO */
+  .hero {
+    padding: 140px 0 80px;
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border2);
+    border-radius: 999px; padding: 6px 16px; font-size: 12px;
+    color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 .blue { background: linear-gradient(135deg, var(--accent-b), #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero h1 .purple { background: linear-gradient(135deg, var(--accent-f), #e879f9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  .hero p { font-size: 18px; color: var(--muted); max-width: 520px; margin: 0 auto 2.5rem; font-weight: 300; }
+
+  .hero-stats {
+    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    margin-top: 3rem; padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; }
+  .stat-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  /* TABS */
+  .tabs-section { padding: 80px 0; }
+
+  .tab-bar {
+    display: flex; gap: 6px; justify-content: center; margin-bottom: 3rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px;
+    width: fit-content;
+    margin-left: auto; margin-right: auto;
+  }
+
+  .tab-btn {
+    padding: 10px 28px; border-radius: 999px;
+    border: none; background: transparent;
+    color: var(--muted); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab-btn.active-b { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; }
+  .tab-btn.active-f { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; }
+  .tab-btn:hover:not(.active-b):not(.active-f) { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  /* PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  /* TOTAL STRIP */
+  .total-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+    border-radius: 16px; padding: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--border2);
+  }
+
+  .total-strip.blue { background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(30,64,175,0.08)); }
+  .total-strip.purple { background: linear-gradient(135deg, rgba(168,85,247,0.12), rgba(109,40,217,0.08)); }
+
+  .total-strip h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+  .total-strip p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .total-months { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; opacity: 0.9; line-height: 1; }
+  .total-months span { font-size: 16px; font-weight: 400; color: var(--muted); }
+
+  /* MODULE GRID */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; margin-bottom: 3rem; }
+
+  .module-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .module-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+  .module-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .mod-blue::before { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+  .mod-teal::before { background: linear-gradient(90deg, #0d9488, #5eead4); }
+  .mod-purple::before { background: linear-gradient(90deg, #7e22ce, #c084fc); }
+  .mod-amber::before { background: linear-gradient(90deg, #b45309, #fcd34d); }
+  .mod-coral::before { background: linear-gradient(90deg, #c2410c, #fb923c); }
+  .mod-green::before { background: linear-gradient(90deg, #15803d, #86efac); }
+  .mod-pink::before { background: linear-gradient(90deg, #be185d, #f9a8d4); }
+
+  .mod-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+
+  .mod-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .mod-dur {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800; line-height: 1;
+    text-align: right;
+  }
+
+  .mod-dur span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+  .mod-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 1rem; }
+
+  .topics { display: flex; flex-direction: column; gap: 6px; }
+
+  .topic {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
+    padding: 6px 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+  }
+
+  .topic-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+  /* TIMELINE */
+  .timeline-section { margin-top: 1rem; }
+  .timeline-section h3 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 1.5rem; }
+
+  .tl { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+
+  .tl-step {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .tl-step:hover { border-color: var(--border2); }
+
+  .tl-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px; font-weight: 800; opacity: 0.08;
+    position: absolute; top: -8px; right: 10px; line-height: 1;
+  }
+
+  .tl-month {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  .tl-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .tl-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* COMPARE SECTION */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 2.5rem; }
+
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    nav .nav-links { display: none; }
+  }
+
+  .compare-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.75rem;
+  }
+
+  .compare-card.bc { border-top: 2px solid var(--accent-b); }
+  .compare-card.fc { border-top: 2px solid var(--accent-f); }
+
+  .compare-card h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 1rem; }
+
+  .pro-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 14px; }
+  .pro-check { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+
+  .tip-box {
+    background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(16,185,129,0.05));
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 16px; padding: 1.75rem;
+    margin-top: 2rem;
+  }
+
+  .tip-box h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #86efac; }
+  .tip-box p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fadeUp { animation: fadeUp 0.6s ease both; }
+  .d1 { animation-delay: 0.1s; }
+  .d2 { animation-delay: 0.2s; }
+  .d3 { animation-delay: 0.3s; }
+  .d4 { animation-delay: 0.4s; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">DevYo'l</div>
+  <div class="nav-links">
+    <a href="#backend" class="active" onclick="setActive(this)">Backend</a>
+    <a href="#frontend" onclick="setActive(this)">Frontend</a>
+    <a href="#compare" onclick="setActive(this)">Taqqoslash</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge fadeUp"><span></span> 2025 yil uchun yangilangan</div>
+    <h1 class="fadeUp d1">
+      <span class="blue">Backend</span> &amp;<br>
+      <span class="purple">Frontend</span><br>
+      O'rganish Yo'li
+    </h1>
+    <p class="fadeUp d2">Noldan professional dasturchi bo'lish uchun to'liq reja. Har bir modul uchun vaqt, mavzular va ketma-ketlik.</p>
+    <div class="hero-stats fadeUp d3">
+      <div class="stat">
+        <div class="stat-num" style="background: linear-gradient(135deg,#3b82f6,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">12</div>
+        <div class="stat-lbl">Backend oylari</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="background: linear-gradient(135deg,#a855f7,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">10</div>
+        <div class="stat-lbl">Frontend oylari</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#22c55e;">10</div>
+        <div class="stat-lbl">Jami modul</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#f59e0b;">∞</div>
+        <div class="stat-lbl">Imkoniyat</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TABS SECTION -->
+<section class="tabs-section" id="main">
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab-btn active-b" onclick="showTab('backend', this, 'active-b')">⚙️ Backend</button>
+      <button class="tab-btn" onclick="showTab('frontend', this, 'active-f')">🎨 Frontend</button>
+      <button class="tab-btn" onclick="showTab('compare', this, 'active-b')">📊 Taqqoslash</button>
+    </div>
+
+    <!-- ==================== BACKEND PANEL ==================== -->
+    <div class="panel active" id="tab-backend">
+      <div class="total-strip blue">
+        <div>
+          <h2>Backend Dasturlash</h2>
+          <p>Server tomoni — tizimlar, ma'lumotlar va API'lar</p>
+        </div>
+        <div>
+          <div class="total-months" style="color:#60a5fa;">12 <span>oy jami</span></div>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+
+        <div class="module-card mod-blue fadeUp">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(59,130,246,0.15);">🐍</div>
+            </div>
+            <div class="mod-dur" style="color:#60a5fa;">2 <span>oy</span></div>
+          </div>
+          <div class="mod-title">Python Asoslari</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>O'zgaruvchilar va ma'lumot turlari</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>Funksiyalar va sikllar</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>OOP — Sinflar va obyektlar</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>Modullar va kutubxonalar</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>Xatolarni boshqarish</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-teal fadeUp d1">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(20,184,166,0.15);">🗄️</div>
+            </div>
+            <div class="mod-dur" style="color:#5eead4;">2 <span>oy</span></div>
+          </div>
+          <div class="mod-title">Ma'lumotlar Bazasi</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#14b8a6;"></div>SQL asoslari (PostgreSQL)</div>
+            <div class="topic"><div class="topic-dot" style="background:#14b8a6;"></div>Jadvallar, JOIN, indekslar</div>
+            <div class="topic"><div class="topic-dot" style="background:#14b8a6;"></div>NoSQL — MongoDB</div>
+            <div class="topic"><div class="topic-dot" style="background:#14b8a6;"></div>ORM (Django ORM / SQLAlchemy)</div>
+            <div class="topic"><div class="topic-dot" style="background:#14b8a6;"></div>Optimizatsiya va so'rovlar</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-purple fadeUp d2">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(168,85,247,0.15);">🚀</div>
+            </div>
+            <div class="mod-dur" style="color:#c084fc;">3 <span>oy</span></div>
+          </div>
+          <div class="mod-title">Web Framework</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>Django yoki FastAPI</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>REST API yaratish</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>Autentifikatsiya (JWT, OAuth)</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>Middleware va routing</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>API testing va dokumentatsiya</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-amber fadeUp d1">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(245,158,11,0.15);">🐳</div>
+            </div>
+            <div class="mod-dur" style="color:#fcd34d;">2 <span>oy</span></div>
+          </div>
+          <div class="mod-title">DevOps Asoslari</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#f59e0b;"></div>Linux va terminal buyruqlari</div>
+            <div class="topic"><div class="topic-dot" style="background:#f59e0b;"></div>Docker va konteynerlar</div>
+            <div class="topic"><div class="topic-dot" style="background:#f59e0b;"></div>Git va versiya boshqaruvi</div>
+            <div class="topic"><div class="topic-dot" style="background:#f59e0b;"></div>CI/CD pipeline</div>
+            <div class="topic"><div class="topic-dot" style="background:#f59e0b;"></div>Cloud (AWS / VPS) deployment</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-coral fadeUp d2">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(249,115,22,0.15);">🔐</div>
+            </div>
+            <div class="mod-dur" style="color:#fb923c;">3 <span>oy</span></div>
+          </div>
+          <div class="mod-title">Ilg'or Mavzular</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>Xavfsizlik (Security)</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>Kesh tizimi (Redis)</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>Mikroservislar arxitekturasi</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>Message queue (RabbitMQ)</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>Amaliy loyiha — Portfolio</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="timeline-section">
+        <h3>📅 Oyma-oy jadval</h3>
+        <div class="tl">
+          <div class="tl-step">
+            <div class="tl-num">1</div>
+            <div class="tl-month">1–2-oy</div>
+            <div class="tl-name" style="color:#60a5fa;">Python</div>
+            <div class="tl-desc">Dasturlash asoslari va OOP</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">2</div>
+            <div class="tl-month">3–4-oy</div>
+            <div class="tl-name" style="color:#5eead4;">Database</div>
+            <div class="tl-desc">SQL, NoSQL, ORM</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">3</div>
+            <div class="tl-month">5–7-oy</div>
+            <div class="tl-name" style="color:#c084fc;">Framework</div>
+            <div class="tl-desc">Django/FastAPI, REST API</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">4</div>
+            <div class="tl-month">8–9-oy</div>
+            <div class="tl-name" style="color:#fcd34d;">DevOps</div>
+            <div class="tl-desc">Docker, Linux, Cloud</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">5</div>
+            <div class="tl-month">10–12-oy</div>
+            <div class="tl-name" style="color:#fb923c;">Ilg'or</div>
+            <div class="tl-desc">Security, Redis, Loyiha</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FRONTEND PANEL ==================== -->
+    <div class="panel" id="tab-frontend">
+      <div class="total-strip purple">
+        <div>
+          <h2>Frontend Dasturlash</h2>
+          <p>Foydalanuvchi interfeysi — dizayn va interaktivlik</p>
+        </div>
+        <div>
+          <div class="total-months" style="color:#c084fc;">10 <span>oy jami</span></div>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+
+        <div class="module-card mod-coral fadeUp">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(249,115,22,0.15);">🏗️</div>
+            </div>
+            <div class="mod-dur" style="color:#fb923c;">2 <span>oy</span></div>
+          </div>
+          <div class="mod-title">HTML & CSS</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>HTML5 semantik tuzilma</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>CSS Flexbox va Grid layout</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>Responsive (mobil) dizayn</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>CSS animatsiyalar</div>
+            <div class="topic"><div class="topic-dot" style="background:#f97316;"></div>CSS o'zgaruvchilar va metodologiya</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-blue fadeUp d1">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(59,130,246,0.15);">⚡</div>
+            </div>
+            <div class="mod-dur" style="color:#60a5fa;">3 <span>oy</span></div>
+          </div>
+          <div class="mod-title">JavaScript</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>JS asoslari va ES6+ sintaksis</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>DOM bilan ishlash</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>Async/Await, Promises</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>API bilan ishlash (Fetch/Axios)</div>
+            <div class="topic"><div class="topic-dot" style="background:#3b82f6;"></div>Local Storage, JSON</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-purple fadeUp d2">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(168,85,247,0.15);">⚛️</div>
+            </div>
+            <div class="mod-dur" style="color:#c084fc;">3 <span>oy</span></div>
+          </div>
+          <div class="mod-title">React.js</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>Komponentlar va Props</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>useState, useEffect Hooks</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>React Router — navigatsiya</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>Redux / Context API</div>
+            <div class="topic"><div class="topic-dot" style="background:#a855f7;"></div>API integratsiya</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-green fadeUp d1">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(34,197,94,0.15);">🛠️</div>
+            </div>
+            <div class="mod-dur" style="color:#86efac;">1 <span>oy</span></div>
+          </div>
+          <div class="mod-title">Vositalar</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#22c55e;"></div>Git va GitHub</div>
+            <div class="topic"><div class="topic-dot" style="background:#22c55e;"></div>Tailwind CSS</div>
+            <div class="topic"><div class="topic-dot" style="background:#22c55e;"></div>Figma bilan ishlash</div>
+            <div class="topic"><div class="topic-dot" style="background:#22c55e;"></div>npm / Vite / Webpack</div>
+            <div class="topic"><div class="topic-dot" style="background:#22c55e;"></div>Chrome DevTools</div>
+          </div>
+        </div>
+
+        <div class="module-card mod-pink fadeUp d2">
+          <div class="mod-header">
+            <div>
+              <div class="mod-icon" style="background:rgba(236,72,153,0.15);">💼</div>
+            </div>
+            <div class="mod-dur" style="color:#f9a8d4;">1 <span>oy</span></div>
+          </div>
+          <div class="mod-title">Portfolio & Ish</div>
+          <div class="topics">
+            <div class="topic"><div class="topic-dot" style="background:#ec4899;"></div>3 ta portfolio loyiha</div>
+            <div class="topic"><div class="topic-dot" style="background:#ec4899;"></div>GitHub profil bezatish</div>
+            <div class="topic"><div class="topic-dot" style="background:#ec4899;"></div>Resume / CV tayyorlash</div>
+            <div class="topic"><div class="topic-dot" style="background:#ec4899;"></div>Vercel/Netlify deployment</div>
+            <div class="topic"><div class="topic-dot" style="background:#ec4899;"></div>Intervyuga tayyorlik</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="timeline-section">
+        <h3>📅 Oyma-oy jadval</h3>
+        <div class="tl">
+          <div class="tl-step">
+            <div class="tl-num">1</div>
+            <div class="tl-month">1–2-oy</div>
+            <div class="tl-name" style="color:#fb923c;">HTML/CSS</div>
+            <div class="tl-desc">Sahifa tuzilmasi va ko'rinishi</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">2</div>
+            <div class="tl-month">3–5-oy</div>
+            <div class="tl-name" style="color:#60a5fa;">JavaScript</div>
+            <div class="tl-desc">Mantiq va dinamiklik</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">3</div>
+            <div class="tl-month">6–8-oy</div>
+            <div class="tl-name" style="color:#c084fc;">React.js</div>
+            <div class="tl-desc">Zamonaviy UI ilovalar</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">4</div>
+            <div class="tl-month">9-oy</div>
+            <div class="tl-name" style="color:#86efac;">Vositalar</div>
+            <div class="tl-desc">Professional workflow</div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-num">5</div>
+            <div class="tl-month">10-oy</div>
+            <div class="tl-name" style="color:#f9a8d4;">Portfolio</div>
+            <div class="tl-desc">Ish topish va intervyu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COMPARE PANEL ==================== -->
+    <div class="panel" id="tab-compare">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin-bottom: 2.5rem;">
+        <div style="background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:1.25rem; text-align:center;">
+          <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:#60a5fa;">12</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;">Backend oy</div>
+        </div>
+        <div style="background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:1.25rem; text-align:center;">
+          <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:#c084fc;">10</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;">Frontend oy</div>
+        </div>
+        <div style="background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:1.25rem; text-align:center;">
+          <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:#22c55e;">5</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;">Backend modul</div>
+        </div>
+        <div style="background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:1.25rem; text-align:center;">
+          <div style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; color:#f59e0b;">5</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em;">Frontend modul</div>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card bc">
+          <h3 style="color:#60a5fa;">⚙️ Backend afzalliklari</h3>
+          <div class="pro-item"><span class="pro-check">✅</span>Yuqori maosh (o'rtacha $2000–5000)</div>
+          <div class="pro-item"><span class="pro-check">✅</span>Serverlar va tizim arxitekturasi</div>
+          <div class="pro-item"><span class="pro-check">✅</span>DevOps va Cloud bilan yaqin</div>
+          <div class="pro-item"><span class="pro-check">✅</span>Katta kompaniyalarda talab yuqori</div>
+          <div class="pro-item"><span class="pro-check">✅</span>AI/ML ga o'tish oson</div>
+          <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em;">Qiyinligi</div>
+            <div style="display:flex; gap:4px;">
+              <div style="height:6px; border-radius:3px; flex:1; background:#3b82f6;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:#3b82f6;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:#3b82f6;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:#3b82f6;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:rgba(255,255,255,0.1);"></div>
+            </div>
+          </div>
+        </div>
+        <div class="compare-card fc">
+          <h3 style="color:#c084fc;">🎨 Frontend afzalliklari</h3>
+          <div class="pro-item"><span class="pro-check">✅</span>Ko'rinadigan natija — motivatsiya</div>
+          <div class="pro-item"><span class="pro-check">✅</span>Tezroq o'rganish (10 oy)</div>
+          <div class="pro-item"><span class="pro-check">✅</span>Ijodiy va vizual ish</div>
+          <div class="pro-item"><span class="pro-check">✅</span>Freelance imkoniyati keng</div>
+          <div class="pro-item"><span class="pro-check">✅</span>Startup va agentliklarda talab</div>
+          <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em;">Qiyinligi</div>
+            <div style="display:flex; gap:4px;">
+              <div style="height:6px; border-radius:3px; flex:1; background:#a855f7;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:#a855f7;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:#a855f7;"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:rgba(255,255,255,0.1);"></div>
+              <div style="height:6px; border-radius:3px; flex:1; background:rgba(255,255,255,0.1);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <h3>💡 Qaysi birini tanlash kerak?</h3>
+        <p>Agar siz <strong style="color:#c084fc;">ko'rinadigan, chiroyli narsalar</strong> yaratishni yaxshi ko'rsangiz — <strong style="color:#c084fc;">Frontend</strong> boshlang. Agar <strong style="color:#60a5fa;">tizimlar, mantiq va ma'lumotlar</strong> bilan ishlashni yoqtirsangiz — <strong style="color:#60a5fa;">Backend</strong> tanlang. Ikkalasini o'rganib <strong style="color:#22c55e;">Fullstack</strong> bo'lishingiz ham mumkin — bu eng ko'p maosh to'lanadigan yo'nalish!</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <p>DevYo'l — Dasturlashni o'rganish platformasi &nbsp;·&nbsp; 2025</p>
+</footer>
+
+<script>
+  let currentBtn = null;
+
+  function showTab(name, btn, activeClass) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active-b', 'active-f');
+    });
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add(activeClass);
+  }
+
+  function setActive(el) {
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Animate on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.style.opacity = '1';
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fadeUp').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
